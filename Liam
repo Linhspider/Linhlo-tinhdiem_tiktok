@@ -1,0 +1,506 @@
+// Helper function to animate character procedural parts based on action/movement
+const updateCharacterAnimation = (charMesh, animName, elapsed, isMoving) => {
+  const ud = charMesh.userData;
+  if (!ud || !ud.torsoGroup || !ud.headGroup) return;
+
+  // Reset base positions
+  ud.torsoGroup.position.y = 0.5;
+  ud.headGroup.position.set(0, 1.9, 0);
+  ud.headGroup.rotation.set(0, 0, 0);
+  ud.torsoGroup.rotation.set(0, 0, 0);
+  ud.leftArm.rotation.set(0, 0, 0);
+  ud.rightArm.rotation.set(0, 0, 0);
+  ud.leftLeg.rotation.set(0, 0, 0);
+  ud.rightLeg.rotation.set(0, 0, 0);
+
+  if (animName === 'wave') {
+    // Wave greeting animation
+    ud.rightArm.rotation.x = -2.2;
+    ud.rightArm.rotation.z = 0.5 + Math.sin(elapsed * 10) * 0.3;
+    charMesh.position.y = Math.sin(elapsed * 4) * 0.05;
+  } else if (animName === 'dance' || animName === 'hiphop') {
+    // Dynamic dance & hip-hop groove
+    charMesh.position.y = Math.abs(Math.sin(elapsed * 8)) * 0.22;
+    ud.torsoGroup.rotation.y = Math.sin(elapsed * 6) * 0.35;
+    ud.headGroup.rotation.z = Math.sin(elapsed * 6) * 0.2;
+    ud.leftArm.rotation.x = -1.5 + Math.sin(elapsed * 8) * 0.5;
+    ud.rightArm.rotation.x = -1.5 - Math.sin(elapsed * 8) * 0.5;
+    ud.leftLeg.rotation.x = Math.sin(elapsed * 8) * 0.6;
+    ud.rightLeg.rotation.x = -Math.sin(elapsed * 8) * 0.6;
+  } else if (animName === 'giftflower') {
+    // Hành động Tặng Hoa & Cúi chào đáng yêu
+    charMesh.position.y = 0;
+    ud.torsoGroup.rotation.x = 0.25 + Math.sin(elapsed * 4) * 0.1;
+    ud.headGroup.rotation.x = 0.2 + Math.sin(elapsed * 4) * 0.1;
+    ud.leftArm.rotation.x = -1.25;
+    ud.rightArm.rotation.x = -1.25;
+    ud.leftArm.rotation.z = -0.3;
+    ud.rightArm.rotation.z = 0.3;
+  } else if (animName === 'buddha_bow') {
+    // Hành động Ngồi Chắp Tay Lạy Phật tại Chùa: Ngồi xếp bằng trên chiếu, hai tay chắp búp sen trước ngực và cúi lạy thành tâm
+    const bowCycle = (Math.sin(elapsed * 3.0) + 1) * 0.5;
+    charMesh.position.y = -0.26;
+    ud.leftLeg.rotation.x = -Math.PI / 2.1;
+    ud.rightLeg.rotation.x = -Math.PI / 2.1;
+    ud.torsoGroup.rotation.x = 0.15 + bowCycle * 0.58;
+    ud.headGroup.rotation.x = 0.15 + bowCycle * 0.45;
+    ud.headGroup.position.y = 1.92 - bowCycle * 0.12;
+    ud.leftArm.rotation.x = -1.2 - bowCycle * 0.45;
+    ud.rightArm.rotation.x = -1.2 - bowCycle * 0.45;
+    ud.leftArm.rotation.z = -0.42;
+    ud.rightArm.rotation.z = 0.42;
+  } else if (animName === 'cross_sign') {
+    // Hành động Làm Dấu Thánh Giá tại Nhà Thờ
+    charMesh.position.y = 0;
+    ud.headGroup.rotation.x = 0.2;
+    ud.leftArm.rotation.x = -1.12;
+    ud.leftArm.rotation.z = -0.45;
+
+    const phase = (elapsed * 1.5) % 5;
+    if (phase < 1) {
+      ud.rightArm.rotation.x = -2.18;
+      ud.rightArm.rotation.z = 0.32;
+      ud.headGroup.rotation.x = 0.12;
+    } else if (phase < 2) {
+      ud.rightArm.rotation.x = -1.15;
+      ud.rightArm.rotation.z = 0.35;
+    } else if (phase < 3) {
+      ud.rightArm.rotation.x = -1.48;
+      ud.rightArm.rotation.z = 0.72;
+    } else if (phase < 4) {
+      ud.rightArm.rotation.x = -1.48;
+      ud.rightArm.rotation.z = -0.15;
+    } else {
+      ud.rightArm.rotation.x = -1.12;
+      ud.rightArm.rotation.z = 0.45;
+      ud.torsoGroup.rotation.x = 0.2;
+      ud.headGroup.rotation.x = 0.32;
+    }
+  } else {
+    charMesh.position.y = Math.sin(elapsed * 2.5) * 0.03;
+  }
+};
+
+// ==========================================
+// 3. PROCEDURAL 3D MESH BUILDERS (THREE.JS)
+// ... existing code ...
+      handleSendChat(`${actionObj.icon} ${playerName} ${actionObj.soloText}`, actionObj.anim);
+    }
+  };
+
+  // Perform Sacred Worship / Tạ Lễ Action at Pagoda (Ngồi lạy Phật) or Church (Làm dấu Chúa)
+  const handleWorshipAction = (sacredType) => {
+    if (sacredType === 'pagoda') {
+      // Đưa nhân vật vào vị trí chiếu lạy trước Tượng Phật và xoay mặt hướng về Tượng Phật
+      playerPosRef.current.x = -46.8;
+      playerPosRef.current.z = 0;
+      playerPosRef.current.rotY = -Math.PI / 2;
+      playerPosRef.current.anim = 'buddha_bow';
+      setActiveAnim('buddha_bow');
+      incrementQuest('q_visit', 1);
+      setCoins(c => c + 15);
+      petHappySpinUntilRef.current = Date.now() + 2800;
+      showToast('🙏 Bạn đang ngồi chắp tay thành tâm lạy Phật tại Ngôi Chùa (+15 Xu Lộc Bình An)!', '🪷');
+      handleSendChat('🙏 Thành tâm ngồi chắp tay lạy Phật dưới đài sen, cầu bình an và may mắn cho cả làng!', 'buddha_bow');
+    } else if (sacredType === 'church') {
+      // Đưa nhân vật đứng ngay trước Bàn Quỳ & Tượng Chúa Giêsu, xoay mặt hướng về Tượng Chúa
+      playerPosRef.current.x = 0;
+      playerPosRef.current.z = -38.2;
+      playerPosRef.current.rotY = Math.PI;
+      playerPosRef.current.anim = 'cross_sign';
+      setActiveAnim('cross_sign');
+      incrementQuest('q_visit', 1);
+      setCoins(c => c + 15);
+      petHappySpinUntilRef.current = Date.now() + 2800;
+      showToast('✝️ Bạn đang làm dấu Thánh Giá và cầu nguyện trước Tượng Chúa (+15 Xu Hồng Ân)!', '⛪');
+      handleSendChat('✝️ Thành kính làm dấu Thánh Giá trước Tượng Chúa, cầu chúc bình an và yêu thương cho mọi người!', 'cross_sign');
+    }
+  };
+
+  // Cooldown timer for stealing mechanic
+  useEffect(() => {
+// ... existing code ...
+            {/* Animation Pose Tester Buttons */}
+            <div className="mt-2 flex items-center justify-center gap-1.5 flex-wrap">
+              {[
+                { id: 'idle', label: 'Đứng' },
+                { id: 'wave', label: 'Vẫy Tay' },
+                { id: 'buddha_bow', label: '🙏 Lạy Phật' },
+                { id: 'cross_sign', label: '✝️ Làm Dấu Chúa' },
+                { id: 'headlock', label: '🤜 Kê Đầu' },
+                { id: 'taunt', label: '😜 Chọc Quê' },
+                { id: 'hiphop', label: '🕺 Hip-Hop' }
+              ].map((pose) => (
+                <button
+                  key={pose.id}
+// ... existing code ...
+    // Stained Glass Rose Window (Glowing at night)
+    const stainedGlassMat = new THREE.MeshStandardMaterial({
+      color: 0xFFCA3A,
+      emissive: 0xFF9F1C,
+      emissiveIntensity: 0.9
+    });
+    const roseWin = new THREE.Mesh(new THREE.CircleGeometry(2.1, 20), stainedGlassMat);
+    roseWin.position.set(0, 11.5, 12.8);
+    churchGroup.add(roseWin);
+
+    // Rooftop Golden Cross on Spire
+    const crossGoldMat = new THREE.MeshStandardMaterial({
+      color: 0xFFD700,
+      metalness: 0.65,
+      roughness: 0.2,
+      emissive: 0xFFB300,
+      emissiveIntensity: 0.35
+    });
+    const spireCrossV = new THREE.Mesh(new THREE.BoxGeometry(0.32, 2.6, 0.32), crossGoldMat);
+    spireCrossV.position.set(0, 28.2, 10);
+    const spireCrossH = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.32, 0.32), crossGoldMat);
+    spireCrossH.position.set(0, 28.6, 10);
+    churchGroup.add(spireCrossV, spireCrossH);
+
+    // 3D STATUE OF JESUS CHRIST & SANCTUARY SHRINE IN FRONT COURTYARD (Tượng Chúa Giêsu & Đài Cầu Nguyện)
+    const jesusShrineGroup = new THREE.Group();
+    jesusShrineGroup.position.set(0, 0, 16.2); // World position: x=0, z=-41.8
+
+    const marbleMat = new THREE.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.3 });
+    const crimsonMantleMat = new THREE.MeshStandardMaterial({ color: 0xC62828, roughness: 0.45 });
+    const statueSkinMat = new THREE.MeshStandardMaterial({ color: 0xFFF5EB, roughness: 0.4 });
+
+    // Stepped Marble Pedestal
+    const pedStep1 = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.6, 0.45, 24), marbleMat);
+    pedStep1.position.y = 0.22;
+    const pedPillar = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.65, 1.8, 24), marbleMat);
+    pedPillar.position.y = 1.35;
+    jesusShrineGroup.add(pedStep1, pedPillar);
+
+    // Tall Sanctuary Cross behind Statue of Jesus
+    const sanctuaryCrossV = new THREE.Mesh(new THREE.BoxGeometry(0.55, 6.8, 0.4), woodMat);
+    sanctuaryCrossV.position.set(0, 4.2, -0.85);
+    const sanctuaryCrossH = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.55, 0.4), woodMat);
+    sanctuaryCrossH.position.set(0, 5.6, -0.85);
+    jesusShrineGroup.add(sanctuaryCrossV, sanctuaryCrossH);
+
+    // Statue of Jesus Body (White Tunic & Crimson Mantle)
+    const jesusRobe = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.72, 2.35, 20), marbleMat);
+    jesusRobe.position.set(0, 3.4, 0);
+    jesusRobe.castShadow = true;
+    jesusShrineGroup.add(jesusRobe);
+
+    const jesusSash = new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.9, 0.52), crimsonMantleMat);
+    jesusSash.position.set(0, 3.35, 0.12);
+    jesusShrineGroup.add(jesusSash);
+
+    // Glowing Sacred Heart on Chest (Trái Tim Chúa tỏa sáng)
+    const sacredHeart = new THREE.Mesh(
+      new THREE.SphereGeometry(0.16, 12, 12),
+      new THREE.MeshStandardMaterial({ color: 0xFF1744, emissive: 0xFF5252, emissiveIntensity: 1.1 })
+    );
+    sacredHeart.position.set(0, 3.85, 0.48);
+    jesusShrineGroup.add(sacredHeart);
+
+    // Outstretched Welcoming Arms (Đôi tay dang rộng ban phép lành)
+    [-1, 1].forEach((dir) => {
+      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.18, 1.35, 12), marbleMat);
+      arm.position.set(dir * 0.95, 3.95, 0.15);
+      arm.rotation.z = dir * 1.18;
+      arm.rotation.x = 0.25;
+      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), statueSkinMat);
+      hand.position.set(dir * 1.52, 4.18, 0.3);
+      jesusShrineGroup.add(arm, hand);
+    });
+
+    // Statue of Jesus Head, Hair & Golden Halo
+    const jesusHead = new THREE.Mesh(new THREE.SphereGeometry(0.42, 20, 20), statueSkinMat);
+    jesusHead.position.set(0, 4.92, 0.05);
+    const jesusHair = new THREE.Mesh(
+      new THREE.SphereGeometry(0.44, 16, 16, 0, Math.PI * 2, 0, Math.PI * 0.65),
+      new THREE.MeshStandardMaterial({ color: 0x5D4037, roughness: 0.7 })
+    );
+    jesusHair.position.set(0, 4.98, 0.0);
+    const jesusHalo = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.055, 12, 32), crossGoldMat);
+    jesusHalo.position.set(0, 5.05, -0.18);
+    jesusShrineGroup.add(jesusHead, jesusHair, jesusHalo);
+
+    // Prayer Kneeler Bench in front of the Statue (Bàn quỳ làm dấu cầu nguyện)
+    const kneelerBench = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.35, 0.75), woodMat);
+    kneelerBench.position.set(0, 0.18, 2.8);
+    const kneelerPad = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.12, 0.6), crimsonMantleMat);
+    kneelerPad.position.set(0, 0.4, 2.8);
+    jesusShrineGroup.add(kneelerBench, kneelerPad);
+
+    churchGroup.add(jesusShrineGroup);
+
+    const churchLight = new THREE.PointLight(0xFFD166, 0, 28);
+    churchLight.position.set(0, 9, 15);
+    churchGroup.add(churchLight);
+    nightLights.push(churchLight);
+
+    scene.add(churchGroup);
+
+    // 4. VIETNAMESE TRADITIONAL PAGODA - NGÔI CHÙA (West: x=-62, z=0)
+    const pagodaGroup = new THREE.Group();
+    pagodaGroup.position.set(-62, 0, 0);
+    pagodaGroup.rotation.y = Math.PI / 2;
+
+    // Tam Quan Gate (Cổng Tam Quan)
+    const gateGroup = new THREE.Group();
+    gateGroup.position.set(0, 0, 18);
+    [-5.5, -2.0, 2.0, 5.5].forEach(gx => {
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.35, 5.5, 12), redWoodMat);
+      col.position.set(gx, 2.75, 0);
+      gateGroup.add(col);
+    });
+    const gateRoofCenter = new THREE.Mesh(new THREE.ConeGeometry(4.2, 2.2, 4), redWoodMat);
+    gateRoofCenter.rotation.y = Math.PI / 4;
+    gateRoofCenter.position.set(0, 6.2, 0);
+    gateGroup.add(gateRoofCenter);
+    pagodaGroup.add(gateGroup);
+
+    // Main Pagoda Hall & Multi-tiered Curved Roof
+    const pagodaHall = new THREE.Mesh(
+      new THREE.BoxGeometry(14, 6.5, 12),
+      new THREE.MeshStandardMaterial({ color: 0xFFF3B0, roughness: 0.7 })
+    );
+    pagodaHall.position.y = 3.25;
+    pagodaHall.castShadow = true;
+    pagodaGroup.add(pagodaHall);
+
+    const pRoof1 = new THREE.Mesh(new THREE.ConeGeometry(12, 3.5, 4), redWoodMat);
+    pRoof1.rotation.y = Math.PI / 4;
+    pRoof1.position.y = 8.0;
+    const pRoof2 = new THREE.Mesh(new THREE.ConeGeometry(8.5, 3.0, 4), redWoodMat);
+    pRoof2.rotation.y = Math.PI / 4;
+    pRoof2.position.y = 10.6;
+    pagodaGroup.add(pRoof1, pRoof2);
+
+    // DETAILED 3D GOLDEN BUDDHA STATUE ON LOTUS THRONE (Tượng Phật Vàng Ngồi Đài Sen & Lư Hương)
+    const buddhaShrineGroup = new THREE.Group();
+    buddhaShrineGroup.position.set(0, 0, 9.2);
+
+    const goldMat = new THREE.MeshStandardMaterial({
+      color: 0xFFD700,
+      metalness: 0.65,
+      roughness: 0.22,
+      emissive: 0xFFA000,
+      emissiveIntensity: 0.25
+    });
+
+    // Stepped Stone Altar Base
+    const altarBase = new THREE.Mesh(
+      new THREE.CylinderGeometry(2.6, 2.9, 0.9, 24),
+      new THREE.MeshStandardMaterial({ color: 0xF5EBE0, roughness: 0.7 })
+    );
+    altarBase.position.y = 0.45;
+    buddhaShrineGroup.add(altarBase);
+
+    // Multi-Petal Pink Lotus Throne (Đài Sen 12 Cánh 3D)
+    const lotusThroneCore = new THREE.Mesh(new THREE.CylinderGeometry(1.95, 1.5, 0.75, 20), lotusMat);
+    lotusThroneCore.position.y = 1.2;
+    buddhaShrineGroup.add(lotusThroneCore);
+
+    for (let p = 0; p < 12; p++) {
+      const pAngle = (p / 12) * Math.PI * 2;
+      const petal = new THREE.Mesh(new THREE.ConeGeometry(0.48, 1.15, 8), lotusMat);
+      petal.position.set(Math.cos(pAngle) * 1.85, 1.35, Math.sin(pAngle) * 1.85);
+      petal.rotation.z = -Math.cos(pAngle) * 0.45;
+      petal.rotation.x = Math.sin(pAngle) * 0.45;
+      buddhaShrineGroup.add(petal);
+    }
+
+    // Cross-legged Meditation Posture & Draped Golden Robe
+    const meditationLegs = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.65, 0.65, 20), goldMat);
+    meditationLegs.position.y = 1.85;
+    const buddhaTorso = new THREE.Mesh(new THREE.ConeGeometry(1.38, 2.6, 20), goldMat);
+    buddhaTorso.position.y = 3.1;
+    buddhaTorso.castShadow = true;
+    buddhaShrineGroup.add(meditationLegs, buddhaTorso);
+
+    // Hands Clasped in Meditation / Blessing Mudra (Tay bắt ấn thiền định)
+    [-0.55, 0.55].forEach((sideX, idx) => {
+      const bArm = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 1.35, 12), goldMat);
+      bArm.position.set(sideX, 2.85, 0.45);
+      bArm.rotation.z = idx === 0 ? -0.45 : 0.45;
+      bArm.rotation.x = -0.55;
+      buddhaShrineGroup.add(bArm);
+    });
+    const mudraHands = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 12), goldMat);
+    mudraHands.position.set(0, 2.55, 0.92);
+    buddhaShrineGroup.add(mudraHands);
+
+    // Serene Buddha Head, Ushnisha Topknot, Elongated Ears & Radiant Mandala Halo
+    const buddhaHead = new THREE.Mesh(new THREE.SphereGeometry(0.75, 24, 24), goldMat);
+    buddhaHead.position.y = 4.55;
+    const ushnisha = new THREE.Mesh(new THREE.SphereGeometry(0.34, 16, 16), goldMat);
+    ushnisha.position.y = 5.22;
+    const urnaDot = new THREE.Mesh(
+      new THREE.SphereGeometry(0.07, 10, 10),
+      new THREE.MeshBasicMaterial({ color: 0xFFFFFF })
+    );
+    urnaDot.position.set(0, 4.68, 0.73);
+    buddhaShrineGroup.add(buddhaHead, ushnisha, urnaDot);
+
+    // Radiant Golden Halo Ring behind Buddha (Hào quang Phật tỏa sáng)
+    const buddhaHaloOuter = new THREE.Mesh(new THREE.TorusGeometry(1.45, 0.09, 14, 36), goldMat);
+    buddhaHaloOuter.position.set(0, 4.45, -0.55);
+    const buddhaHaloInner = new THREE.Mesh(
+      new THREE.CircleGeometry(1.38, 32),
+      new THREE.MeshBasicMaterial({ color: 0xFFF59D, transparent: true, opacity: 0.35, side: THREE.DoubleSide })
+    );
+    buddhaHaloInner.position.set(0, 4.45, -0.58);
+    buddhaShrineGroup.add(buddhaHaloOuter, buddhaHaloInner);
+
+    // Bronze Incense Burner & Red Kneeling Prayer Mat in front of Buddha (Lư hương & Chiếu ngồi lạy Phật)
+    const incenseBurner = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.55, 0.42, 0.75, 16),
+      new THREE.MeshStandardMaterial({ color: 0x8D6E63, metalness: 0.5, roughness: 0.4 })
+    );
+    incenseBurner.position.set(0, 0.38, 3.4);
+    buddhaShrineGroup.add(incenseBurner);
+
+    [-0.12, 0, 0.12].forEach((ix) => {
+      const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.7, 6), redWoodMat);
+      stick.position.set(ix, 0.9, 3.4);
+      const emberTip = new THREE.Mesh(
+        new THREE.SphereGeometry(0.04, 8, 8),
+        new THREE.MeshBasicMaterial({ color: 0xFF3D00 })
+      );
+      emberTip.position.set(ix, 1.26, 3.4);
+      buddhaShrineGroup.add(stick, emberTip);
+    });
+
+    // Red & Gold Prayer Mat (Chiếu Lạy Phật tại z = 5.8 => World x = -47, z = 0)
+    const prayerMat = new THREE.Mesh(
+      new THREE.BoxGeometry(2.6, 0.08, 1.8),
+      new THREE.MeshStandardMaterial({ color: 0xC62828, roughness: 0.6 })
+    );
+    prayerMat.position.set(0, 0.05, 5.8);
+    const matGoldBorder = new THREE.Mesh(
+      new THREE.BoxGeometry(2.75, 0.06, 1.95),
+      new THREE.MeshStandardMaterial({ color: 0xFFD700, roughness: 0.4 })
+    );
+    matGoldBorder.position.set(0, 0.03, 5.8);
+    buddhaShrineGroup.add(matGoldBorder, prayerMat);
+
+    pagodaGroup.add(buddhaShrineGroup);
+
+    // Large Bodhi Tree (Cây Bồ Đề)
+// ... existing code ...
+      // Check Zone & Contextual Interaction Prompts
+      const px = playerPosRef.current.x;
+      const pz = playerPosRef.current.z;
+      if (Math.hypot(px - 0, pz - (-45)) < 18) {
+        setCurrentZone('Nhà Thờ Gothic Việt Nam (Tượng Chúa Giêsu)');
+        setNearbyPrompt({ type: 'church', label: 'Tìm hiểu Kiến Trúc Nhà Thờ & Chụp Ảnh Nhóm' });
+      } else if (Math.hypot(px - (-52), pz - 0) < 18) {
+        setCurrentZone('Chùa Truyền Thống Việt Nam (Tượng Phật Đài Sen)');
+        setNearbyPrompt({ type: 'pagoda', label: 'Tham quan Chùa Việt & Giải Đố Văn Hóa' });
+      } else if (Math.hypot(px - 54, pz - 0) < 12) {
+// ... existing code ...
+      {/* Contextual Nearby Interaction Button (Church, Pagoda, Plot Garden, Folk Game, Campfire) */}
+      {nearbyPrompt && (
+        <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-20 flex flex-col sm:flex-row items-center gap-2">
+          {/* Special Sacred Worship / Tạ Lễ Button when standing at Pagoda or Church */}
+          {nearbyPrompt.type === 'pagoda' && (
+            <button
+              onClick={() => handleWorshipAction('pagoda')}
+              className="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 hover:from-amber-600 hover:to-red-600 text-white font-extrabold text-xs md:text-sm shadow-xl flex items-center gap-2 border-2 border-yellow-200 animate-pulse"
+            >
+              <span>🙏🪷</span> [Tạ Lễ] Ngồi Chắp Tay Lạy Phật Cầu An
+            </button>
+          )}
+
+          {nearbyPrompt.type === 'church' && (
+            <button
+              onClick={() => handleWorshipAction('church')}
+              className="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-sky-600 via-indigo-600 to-purple-600 hover:from-sky-700 hover:to-purple-700 text-white font-extrabold text-xs md:text-sm shadow-xl flex items-center gap-2 border-2 border-sky-200 animate-pulse"
+            >
+              <span>✝️⛪</span> [Tạ Lễ] Làm Dấu Thánh Giá & Cầu Nguyện
+            </button>
+          )}
+
+          <button
+            onClick={() => {
+              if (nearbyPrompt.type === 'church' || nearbyPrompt.type === 'pagoda') {
+                incrementQuest('q_visit', 1);
+                setActiveModal('culture');
+              } else if (nearbyPrompt.type === 'folkgame') {
+                setActiveModal('folkgame');
+              } else if (nearbyPrompt.type === 'campfire') {
+                setActiveModal('campfire');
+              } else if (nearbyPrompt.type === 'plot') {
+                setActiveModal('garden');
+              }
+            }}
+            className="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-amber-400 to-rose-400 hover:from-amber-500 hover:to-rose-500 text-white font-extrabold text-xs md:text-sm shadow-lg flex items-center gap-2 border-2 border-white"
+          >
+            <Sparkles className="w-4 h-4" /> [Nhấn để Tương Tác] {nearbyPrompt.label}
+          </button>
+        </div>
+      )}
+
+      {/* Left Bottom Panel: Collapsible Online Players & Live Chat Box */}
+// ... existing code ...
+            {/* Quick Emotes & Actions */}
+            <div className="flex items-center gap-1 mb-1.5 overflow-x-auto pb-1">
+              <button onClick={() => handleWorshipAction('pagoda')} className="text-[11px] px-2 py-0.5 rounded-lg bg-orange-100 hover:bg-orange-200 text-orange-900 font-bold shrink-0">
+                🙏 Lạy Phật
+              </button>
+              <button onClick={() => handleWorshipAction('church')} className="text-[11px] px-2 py-0.5 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-900 font-bold shrink-0">
+                ✝️ Làm dấu Chúa
+              </button>
+              <button onClick={() => triggerSocialAction(SOCIAL_ACTIONS[0])} className="text-[11px] px-2 py-0.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold shrink-0">
+                🤜 Kê đầu
+              </button>
+              <button onClick={() => triggerSocialAction(SOCIAL_ACTIONS[1])} className="text-[11px] px-2 py-0.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold shrink-0">
+                😜 Chọc quê
+              </button>
+              <button onClick={() => triggerSocialAction(SOCIAL_ACTIONS[2])} className="text-[11px] px-2 py-0.5 rounded-lg bg-purple-100 hover:bg-purple-200 text-purple-800 font-bold shrink-0">
+                🕺 Hip-Hop
+              </button>
+              <button onClick={() => triggerSocialAction(SOCIAL_ACTIONS[4])} className="text-[11px] px-2 py-0.5 rounded-lg bg-teal-100 hover:bg-teal-200 text-teal-800 font-bold shrink-0">
+                🙌 Đập tay
+              </button>
+            </div>
+
+            <form
+// ... existing code ...
+            {/* Architectural Highlights */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+              <div className="p-3.5 rounded-2xl bg-amber-50/90 border border-amber-200 flex flex-col justify-between">
+                <div>
+                  <h4 className="text-xs font-extrabold text-amber-900">⛪ Nhà Thờ Gothic & Tượng Chúa Giêsu</h4>
+                  <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                    Nổi bật với Tượng Chúa Giêsu dang tay ban phép lành trước tháp chuông cao, thánh giá và cửa kính hoa hồng. Khi đến đây, người chơi có thể đứng trước bàn quỳ và thực hiện nghi thức <strong>Làm dấu Thánh Giá cầu nguyện</strong>.
+                  </p>
+                </div>
+                <button
+                  onClick={() => {
+                    setActiveModal(null);
+                    handleWorshipAction('church');
+                  }}
+                  className="mt-2.5 w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow flex items-center justify-center gap-1.5"
+                >
+                  ✝️ Đến Tượng Chúa & Làm Dấu Cầu Nguyện
+                </button>
+              </div>
+              <div className="p-3.5 rounded-2xl bg-rose-50/90 border border-rose-200 flex flex-col justify-between">
+                <div>
+                  <h4 className="text-xs font-extrabold text-rose-900">🏮 Ngôi Chùa Việt & Tượng Phật Đài Sen</h4>
+                  <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                    Mang đậm bản sắc Việt với Cổng Tam Quan, Tượng Phật Vàng uy nghiêm ngự trên đài sen hồng 12 cánh, lư hương trầm và chiếu hành lễ. Khi đến chùa, người chơi có thể <strong>Ngồi chắp tay lạy Phật cầu an</strong>.
+                  </p>
+                </div>
+                <button
+                  onClick={() => {
+                    setActiveModal(null);
+                    handleWorshipAction('pagoda');
+                  }}
+                  className="mt-2.5 w-full py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-extrabold shadow flex items-center justify-center gap-1.5"
+                >
+                  🙏 Đến Đài Sen & Ngồi Chắp Tay Lạy Phật
+                </button>
+              </div>
+            </div>
+
+            {/* Interactive Cultural Quiz */}
+// ... existing code ...
